@@ -4,7 +4,7 @@
 > ROS 2에서는 노드(Node)들이 서로 데이터를 주고받기 위해 여러 가지 통신 방식을 제공한다.<br>
 > 가장 많이 사용하는 통신은 Topic, Service, Action이며 노드의 설정을 관리하는 Parameters도 함께 사용된다.<br>
 > 각각의 목적이 다르므로 상황에 맞는 통신 방식을 선택하는 것이 중요하다.
-
+```text
 통신 방식
 ├─ Topic
 │   ├─ Publisher
@@ -19,6 +19,7 @@
 │   └─ Action Server
 │
 └─ Parameter
+```
 
 ---
 
