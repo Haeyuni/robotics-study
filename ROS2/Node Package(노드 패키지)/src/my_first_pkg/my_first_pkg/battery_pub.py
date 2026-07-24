@@ -2,7 +2,7 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Int32
 
-class Battery_pub(Node):
+class BatteryPub(Node):
     def __init__(self):
         super().__init__('battery_pub')
         self.pub = self.create_publisher(Int32, 'battery', 10)
@@ -18,5 +18,5 @@ class Battery_pub(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(Battery_pub())
+    rclpy.spin(BatteryPub())
     rclpy.shutdown()

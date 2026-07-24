@@ -25,8 +25,15 @@ setup(
     entry_points={
         'console_scripts': [
             'talker = my_first_pkg.talker:main',
+            'listener = my_first_pkg.listener:main',
             'battery_pub = my_first_pkg.battery_pub:main',
-            'speed_pub = my_first_pkg.speed_pub:main'
+            'battery_sub = my_first_pkg.battery_sub:main',
+            'speed_pub = my_first_pkg.speed_pub:main',
+            'speed_sub = my_first_pkg.speed_sub:main',
+            'add_server = my_first_pkg.add_server:main',
+            'add_client = my_first_pkg.add_client:main',
+            'multiply_server = my_first_pkg.multiply_server:main',
+            'multiply_client = my_first_pkg.multiply_client:main',
         ],
     },
 )

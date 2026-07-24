@@ -14,6 +14,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/RobotStatus.msg"
   "srv/AddTwoInts.srv"
   "msg/BatteryAlert.msg"
+  "srv/Multiply.srv"
 )
 
 if(BUILD_TESTING)
