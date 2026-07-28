@@ -15,6 +15,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/AddTwoInts.srv"
   "msg/BatteryAlert.msg"
   "srv/Multiply.srv"
+  "action/CountUntill.action"
+  "action/MapUntil.action"
 )
 
 if(BUILD_TESTING)

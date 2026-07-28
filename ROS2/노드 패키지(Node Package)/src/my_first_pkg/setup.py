@@ -1,4 +1,6 @@
 from setuptools import find_packages, setup
+import os
+from glob import glob
 
 package_name = 'my_first_pkg'
 
@@ -10,6 +12,8 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        # 첫 번째 값 = 목적지, 두 번째 값 = 복사할 파일 목록
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -34,6 +38,11 @@ setup(
             'add_client = my_first_pkg.add_client:main',
             'multiply_server = my_first_pkg.multiply_server:main',
             'multiply_client = my_first_pkg.multiply_client:main',
+            'greeter = my_first_pkg.greeter:main',
+            'counter = my_first_pkg.counter:main',
+            'blocking = my_first_pkg.blocking:main',
+            'blocking_fixed = my_first_pkg.blocking_fixed:main',
+
         ],
     },
 )
