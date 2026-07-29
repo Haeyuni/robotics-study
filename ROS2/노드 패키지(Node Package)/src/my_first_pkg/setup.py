@@ -42,7 +42,7 @@ setup(
             'counter = my_first_pkg.counter:main',
             'blocking = my_first_pkg.blocking:main',
             'blocking_fixed = my_first_pkg.blocking_fixed:main',
-
+            'count_server = my_first_pkg.count_server:main',
         ],
     },
 )
