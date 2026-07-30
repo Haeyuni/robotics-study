@@ -58,7 +58,7 @@
   - ROS2 Jazzy
   - Ubuntu 24.04 LTS
 
-> ~~UTM 가상환경에서 작업했습니다.~~
+> ~~UTM 가상환경에서 작업했습니다.~~  
 > VMware Fusion에서 작업했습니다.(UTM으로는 gazebo와 충돌이 일어나서 바꿨습니다)
 
 ### 프레임워크
