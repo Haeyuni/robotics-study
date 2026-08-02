@@ -60,7 +60,7 @@
 
 > ~~UTM 가상환경에서 작업했습니다.~~  
 > ~~VMware Fusion에서 작업했습니다.(UTM으로는 gazebo와 충돌이 일어나서 바꿨습니다)~~  
-> Open3D 라이브러리가 Ubuntu ARM(Apple Silicon VM)에서는 지원이 안 돼서 결국 서브노트북에서 우분투 직접 설치해서 사용 중입니다.
+> Open3D 라이브러리가 Ubuntu ARM(Apple Silicon VM)에서는 지원이 안 돼서 결국 서브노트북에서 우분투 직접 설치해서 사용 중입니다.  
 
 ### 프레임워크
 
