@@ -15,6 +15,6 @@ class AddClient(Node):
         self.get_logger().info(f'request: {req.a} + {req.b}')
 
 def main():
-    rclpy.init()
+    rclpy.init() 
     rclpy.spin(AddClient())
     rclpy.shutdown()
