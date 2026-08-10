@@ -743,3 +743,386 @@ ros2 interface show example_interfaces/action/Fibonacci
 > 즉, 모든 ROS2 통신은 Interface를 기반으로 이루어진다.
 
 ---
+
+# ROS 2 QoS
+
+> [!NOTE]
+> QoS(Quality of Service)는 ROS 2에서 **Topic 데이터를 어떻게 전달하고 관리할지 정하는 정책**이다.
+>
+> 쉽게 말하면 **데이터를 얼마나 확실하게, 얼마나 오래, 몇 개나 보관할 것인가"**를 정하는 설정이다.
+
+```text
+QoS
+├── Reliability
+├── Durability
+├── History
+├── Depth
+├── Deadline
+└── Lifespan
+```
+
+---
+
+## Reliability
+
+> **데이터를 얼마나 확실하게 전달할 것인가?**
+
+```text
+Reliability
+├── RELIABLE
+└── BEST_EFFORT
+```
+
+### RELIABLE
+
+> 데이터 전달에 실패하면 재전송을 시도한다.
+
+- 데이터 유실을 줄일 수 있음
+- 통신 비용이 증가할 수 있음
+- 중요한 데이터에 적합
+
+```text
+송신 → 데이터 → 수신
+          ↓
+        실패
+          ↓
+        재전송
+```
+
+### BEST_EFFORT
+
+> 데이터가 유실되어도 재전송하지 않는다.
+
+- 빠르고 통신 부담이 적음
+- 최신 데이터가 중요한 센서 데이터에 적합
+- LiDAR, Camera, IMU 등에 자주 사용
+
+```text
+송신 → 데이터 → 수신
+          ↓
+        유실
+          ↓
+        무시
+```
+
+---
+
+## Durability
+
+> **늦게 접속한 Subscriber에게 과거 데이터를 전달할 것인가?**
+
+```text
+Durability
+├── VOLATILE
+└── TRANSIENT_LOCAL
+```
+
+### VOLATILE
+
+> 과거 데이터를 보관하지 않는다.
+
+```text
+Publisher → Data
+
+늦게 접속한 Subscriber
+        ↓
+   과거 Data X
+```
+
+### TRANSIENT_LOCAL
+
+> Publisher가 이전 데이터를 보관하여 늦게 접속한 Subscriber에게 전달할 수 있다.
+
+```text
+Publisher → Data → 저장
+                    ↓
+             Subscriber 접속
+                    ↓
+             과거 Data 전달
+```
+
+---
+
+## History
+
+> **데이터를 어떤 방식으로 저장할 것인가?**
+
+```text
+History
+├── KEEP_LAST
+└── KEEP_ALL
+```
+
+### KEEP_LAST
+
+> 최근 데이터만 정해진 개수만큼 유지한다.
+
+```text
+KEEP_LAST + Depth 3
+
+[1] [2] [3]
+
+새 데이터 4
+
+[2] [3] [4]
+```
+
+### KEEP_ALL
+
+> 가능한 한 모든 데이터를 저장한다.
+> 실제 저장량은 시스템 자원이나 미들웨어의 제한을 받을 수 있다.
+
+---
+
+## Depth
+
+> **KEEP_LAST에서 저장할 데이터의 최대 개수**
+
+```text
+KEEP_LAST + Depth 3
+
+[Data 1]
+[Data 2]
+[Data 3]
+
+새 데이터가 들어오면
+가장 오래된 데이터 제거
+```
+
+```text
+Depth = 10
+↓
+최근 데이터 최대 10개 유지
+```
+
+---
+
+## Deadline
+
+> **다음 데이터가 정해진 시간 안에 도착해야 하는지를 관리한다.**
+
+예:
+
+```text
+Deadline = 100ms
+
+Data 1
+  ↓
+100ms 이내
+  ↓
+Data 2 도착
+```
+
+> 지정된 시간 안에 데이터가 도착하지 않으면 Deadline 위반으로 판단할 수 있다.
+
+### 핵심
+
+```text
+Deadline
+= "다음 데이터가 언제까지 와야 하는가?"
+```
+
+---
+
+# Lifespan
+
+> **발행된 데이터가 얼마 동안 유효한지를 결정한다.**
+
+예:
+
+```text
+Lifespan = 1초
+
+Data 생성
+   │
+   ├── 0.5초 → 유효
+   ├── 0.9초 → 유효
+   └── 1초 초과 → 만료
+```
+
+> Lifespan이 지나면 해당 데이터는 더 이상 유효한 데이터로 취급되지 않는다.
+
+---
+
+# QoS 핵심 정리
+
+| 정책 | 핵심 질문 |
+|------|-----------|
+| Reliability | 데이터를 얼마나 확실하게 전달할까? |
+| Durability | 늦게 온 Subscriber에게 과거 데이터를 줄까? |
+| History | 데이터를 어떻게 저장할까? |
+| Depth | 데이터를 몇 개 저장할까? |
+| Deadline | 다음 데이터가 언제까지 와야 할까? |
+| Lifespan | 현재 데이터가 얼마 동안 유효할까? |
+
+---
+
+# QoS 확인
+
+Topic의 QoS 정보 확인:
+
+```bash
+ros2 topic info /scan --verbose
+```
+
+Topic 데이터 확인:
+
+```bash
+ros2 topic echo /scan
+```
+
+QoS를 지정하여 데이터 확인:
+
+```bash
+ros2 topic echo /scan --qos-reliability best_effort
+```
+
+> Topic은 존재하지만 데이터가 보이지 않는 경우 **QoS 호환성 문제**를 의심해야 한다.
+>
+> 대표적인 예:
+>
+> ```text
+> Publisher                 Subscriber
+> ─────────────────────────────────────
+> Reliability              Reliability
+> BEST_EFFORT       ❌     RELIABLE
+> ```
+>
+> 예를 들어 LiDAR `/scan` Publisher가 `BEST_EFFORT`인데
+> Subscriber가 `RELIABLE`을 요구하면 **Topic은 존재하지만 Subscriber가 데이터를 받지 못할 수 있다.**
+>
+> 특히 센서 Topic에서는 Publisher가 `BEST_EFFORT`인 경우가 많기 때문에
+> `ros2 topic echo`에서 데이터가 안 보이면 QoS를 확인해야 한다.
+>
+> ```bash
+> ros2 topic info /scan --verbose
+> ```
+>
+> 필요하면:
+>
+> ```bash
+> ros2 topic echo /scan --qos-reliability best_effort
+> ```
+
+---
+
+# IPC
+
+> [!NOTE]
+> IPC(Inter-Process Communication)는 **서로 다른 Process가 데이터를 주고받는 방법**이다.
+>
+> ROS 2에서는 Node가 하나의 Process에서 실행될 수도 있고 여러 Process에서 실행될 수도 있기 때문에 Process 간 통신이 필요하다.
+
+```text
+Process A                  Process B
+┌──────────┐              ┌──────────┐
+│  Node A  │ ─── IPC ───▶ │  Node B  │
+└──────────┘              └──────────┘
+```
+
+### 핵심
+
+```text
+서로 다른 Process
+        ↓
+Process 간 통신 필요
+        ↓
+IPC
+```
+
+---
+
+# Intra-Process Communication
+
+> 같은 Process 안에 있는 Node끼리 데이터를 주고받는 통신이다.
+
+```text
+하나의 Process
+┌───────────────────────────┐
+│                           │
+│ Node A ──────────→ Node B │
+│                           │
+└───────────────────────────┘
+```
+
+> Process 경계를 넘지 않기 때문에 불필요한 데이터 복사를 줄여 **통신 성능을 향상**시킬 수 있다.
+
+### 비교
+
+```text
+Inter-Process
+
+Node A
+  ↓
+Process 경계
+  ↓
+Node B
+
+
+Intra-Process
+
+Node A ─────────→ Node B
+```
+
+### 쉽게 이해하기
+
+> Inter-Process는 **다른 건물에 있는 사람에게 물건을 보내는 것**이고,
+> Intra-Process는 **같은 방에 있는 사람에게 물건을 건네주는 것**과 비슷하다.
+
+---
+
+# QoS vs IPC
+
+| 구분 | QoS | IPC |
+|------|-----|-----|
+| 의미 | 데이터 전달 정책 | Process 간 통신 |
+| 목적 | 어떻게 전달할지 결정 | Process 사이에서 데이터 전달 |
+| 주요 내용 | Reliability, Durability, Lifespan 등 | Inter / Intra Process |
+| 적용 | 주로 Topic 통신 | Node 간 데이터 전달 |
+| 핵심 | 전달 품질 관리 | 통신 경로 관리 |
+
+---
+
+# 핵심 암기
+
+```text
+QoS
+│
+├── Reliability
+│   ├── RELIABLE
+│   └── BEST_EFFORT
+│
+├── Durability
+│   ├── VOLATILE
+│   └── TRANSIENT_LOCAL
+│
+├── History
+│   ├── KEEP_LAST
+│   └── KEEP_ALL
+│
+├── Depth
+│   └── 저장할 데이터 개수
+│
+├── Deadline
+│   └── 다음 데이터가 와야 하는 시간
+│
+└── Lifespan
+    └── 데이터가 유효한 시간
+
+
+IPC
+│
+├── Inter-Process
+│   └── 서로 다른 Process 간 통신
+│
+└── Intra-Process
+    └── 같은 Process 내부 통신
+```
+
+> **한 줄 요약**
+>
+> **QoS = 데이터를 어떻게 전달할지 정하는 정책**
+>
+> **Lifespan = 데이터의 유효기간**
+>
+> **IPC = Process끼리 데이터를 주고받는 방법**
