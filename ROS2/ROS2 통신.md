@@ -1045,7 +1045,9 @@ IPC
 └───────────────────────────┘
 ```
 
-> Process 경계를 넘지 않기 때문에 불필요한 데이터 복사를 줄여 **통신 성능을 향상**시킬 수 있다.
+> Process 경계를 넘지 않기 때문에 불필요한 데이터 복사를 줄여 **통신 성능을 향상**시킬 수 있다.  
+> 프로세스 간 통신에는 <보내는 쪽의 직렬화 비용 -> 바이트를 프로세스 경계 너머로 복사하는 비용 -> 받는 쪽의 역직렬화 비용>이 드는데  
+> 직렬화 대신 포인터만 넘기면 복사가 사라져(zero-copy) 더 좋은 성능을 발휘할 수 있다.
 
 ### 비교
 
@@ -1070,59 +1072,3 @@ Node A ─────────→ Node B
 > Intra-Process는 **같은 방에 있는 사람에게 물건을 건네주는 것**과 비슷하다.
 
 ---
-
-# QoS vs IPC
-
-| 구분 | QoS | IPC |
-|------|-----|-----|
-| 의미 | 데이터 전달 정책 | Process 간 통신 |
-| 목적 | 어떻게 전달할지 결정 | Process 사이에서 데이터 전달 |
-| 주요 내용 | Reliability, Durability, Lifespan 등 | Inter / Intra Process |
-| 적용 | 주로 Topic 통신 | Node 간 데이터 전달 |
-| 핵심 | 전달 품질 관리 | 통신 경로 관리 |
-
----
-
-# 핵심 암기
-
-```text
-QoS
-│
-├── Reliability
-│   ├── RELIABLE
-│   └── BEST_EFFORT
-│
-├── Durability
-│   ├── VOLATILE
-│   └── TRANSIENT_LOCAL
-│
-├── History
-│   ├── KEEP_LAST
-│   └── KEEP_ALL
-│
-├── Depth
-│   └── 저장할 데이터 개수
-│
-├── Deadline
-│   └── 다음 데이터가 와야 하는 시간
-│
-└── Lifespan
-    └── 데이터가 유효한 시간
-
-
-IPC
-│
-├── Inter-Process
-│   └── 서로 다른 Process 간 통신
-│
-└── Intra-Process
-    └── 같은 Process 내부 통신
-```
-
-> **한 줄 요약**
->
-> **QoS = 데이터를 어떻게 전달할지 정하는 정책**
->
-> **Lifespan = 데이터의 유효기간**
->
-> **IPC = Process끼리 데이터를 주고받는 방법**
