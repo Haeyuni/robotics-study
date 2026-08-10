@@ -749,7 +749,7 @@ ros2 interface show example_interfaces/action/Fibonacci
 > [!NOTE]
 > QoS(Quality of Service)는 ROS 2에서 **Topic 데이터를 어떻게 전달하고 관리할지 정하는 정책**이다.
 >
-> 쉽게 말하면 **데이터를 얼마나 확실하게, 얼마나 오래, 몇 개나 보관할 것인가"**를 정하는 설정이다.
+> 쉽게 말해 **데이터를 얼마나 확실하게, 얼마나 오래, 몇 개나 보관할 것인가"**를 정하는 설정이다.
 
 ```text
 QoS
@@ -765,7 +765,7 @@ QoS
 
 ## Reliability
 
-> **데이터를 얼마나 확실하게 전달할 것인가?**
+데이터를 얼마나 확실하게 전달할 것인지를 정한다.
 
 ```text
 Reliability
@@ -775,7 +775,7 @@ Reliability
 
 ### RELIABLE
 
-> 데이터 전달에 실패하면 재전송을 시도한다.
+데이터 전달에 실패하면 재전송을 시도한다.
 
 - 데이터 유실을 줄일 수 있음
 - 통신 비용이 증가할 수 있음
@@ -791,7 +791,7 @@ Reliability
 
 ### BEST_EFFORT
 
-> 데이터가 유실되어도 재전송하지 않는다.
+데이터가 유실되어도 재전송하지 않는다.
 
 - 빠르고 통신 부담이 적음
 - 최신 데이터가 중요한 센서 데이터에 적합
@@ -809,7 +809,7 @@ Reliability
 
 ## Durability
 
-> **늦게 접속한 Subscriber에게 과거 데이터를 전달할 것인가?**
+늦게 접속한 Subscriber에게 과거 데이터를 전달할 것인지 정한다.
 
 ```text
 Durability
@@ -819,7 +819,7 @@ Durability
 
 ### VOLATILE
 
-> 과거 데이터를 보관하지 않는다.
+과거 데이터를 보관하지 않는다.
 
 ```text
 Publisher → Data
@@ -831,7 +831,7 @@ Publisher → Data
 
 ### TRANSIENT_LOCAL
 
-> Publisher가 이전 데이터를 보관하여 늦게 접속한 Subscriber에게 전달할 수 있다.
+Publisher가 이전 데이터를 보관하여 늦게 접속한 Subscriber에게 전달할 수 있다.
 
 ```text
 Publisher → Data → 저장
@@ -845,7 +845,6 @@ Publisher → Data → 저장
 
 ## History
 
-> **데이터를 어떤 방식으로 저장할 것인가?**
 
 ```text
 History
@@ -855,7 +854,7 @@ History
 
 ### KEEP_LAST
 
-> 최근 데이터만 정해진 개수만큼 유지한다.
+최근 데이터만 정해진 개수만큼 유지한다.
 
 ```text
 KEEP_LAST + Depth 3
@@ -869,14 +868,14 @@ KEEP_LAST + Depth 3
 
 ### KEEP_ALL
 
-> 가능한 한 모든 데이터를 저장한다.
-> 실제 저장량은 시스템 자원이나 미들웨어의 제한을 받을 수 있다.
+가능한 한 모든 데이터를 저장한다.  
+실제 저장량은 시스템 자원이나 미들웨어의 제한을 받을 수 있다.
 
 ---
 
 ## Depth
 
-> **KEEP_LAST에서 저장할 데이터의 최대 개수**
+KEEP_LAST에서 저장할 데이터의 최대 개수다.
 
 ```text
 KEEP_LAST + Depth 3
@@ -899,7 +898,7 @@ Depth = 10
 
 ## Deadline
 
-> **다음 데이터가 정해진 시간 안에 도착해야 하는지를 관리한다.**
+다음 데이터가 정해진 시간 안에 도착해야 하는지를 관리한다.
 
 예:
 
@@ -913,7 +912,7 @@ Data 1
 Data 2 도착
 ```
 
-> 지정된 시간 안에 데이터가 도착하지 않으면 Deadline 위반으로 판단할 수 있다.
+지정된 시간 안에 데이터가 도착하지 않으면 Deadline 위반으로 판단할 수 있다.
 
 ### 핵심
 
@@ -926,7 +925,7 @@ Deadline
 
 # Lifespan
 
-> **발행된 데이터가 얼마 동안 유효한지를 결정한다.**
+발행된 데이터가 얼마 동안 유효한지를 결정한다.
 
 예:
 
@@ -940,7 +939,7 @@ Data 생성
    └── 1초 초과 → 만료
 ```
 
-> Lifespan이 지나면 해당 데이터는 더 이상 유효한 데이터로 취급되지 않는다.
+Lifespan이 지나면 해당 데이터는 더 이상 유효한 데이터로 취급되지 않는다.
 
 ---
 
@@ -1006,35 +1005,9 @@ ros2 topic echo /scan --qos-reliability best_effort
 
 ---
 
-# IPC
+# IPC(Intra-Process Communication)
 
-> [!NOTE]
-> IPC(Inter-Process Communication)는 **서로 다른 Process가 데이터를 주고받는 방법**이다.
->
-> ROS 2에서는 Node가 하나의 Process에서 실행될 수도 있고 여러 Process에서 실행될 수도 있기 때문에 Process 간 통신이 필요하다.
-
-```text
-Process A                  Process B
-┌──────────┐              ┌──────────┐
-│  Node A  │ ─── IPC ───▶ │  Node B  │
-└──────────┘              └──────────┘
-```
-
-### 핵심
-
-```text
-서로 다른 Process
-        ↓
-Process 간 통신 필요
-        ↓
-IPC
-```
-
----
-
-# Intra-Process Communication
-
-> 같은 Process 안에 있는 Node끼리 데이터를 주고받는 통신이다.
+같은 Process 안에 있는 Node끼리 데이터를 주고받는 통신이다.
 
 ```text
 하나의 Process
@@ -1045,30 +1018,15 @@ IPC
 └───────────────────────────┘
 ```
 
-> Process 경계를 넘지 않기 때문에 불필요한 데이터 복사를 줄여 **통신 성능을 향상**시킬 수 있다.  
+> Process 경계를 넘지 않기 때문에 불필요한 데이터 복사를 줄여 통신 성능을 향상시킬 수 있다.  
 > 프로세스 간 통신에는 <보내는 쪽의 직렬화 비용 -> 바이트를 프로세스 경계 너머로 복사하는 비용 -> 받는 쪽의 역직렬화 비용>이 드는데  
-> 직렬화 대신 포인터만 넘기면 복사가 사라져(zero-copy) 더 좋은 성능을 발휘할 수 있다.
+> 직렬화 대신 포인터만 넘기면 복사가 사라져(zero-copy) 더 좋은 성능을 발휘할 수 있다.  
 
-### 비교
-
-```text
-Inter-Process
-
-Node A
-  ↓
-Process 경계
-  ↓
-Node B
-
-
-Intra-Process
-
-Node A ─────────→ Node B
-```
-
-### 쉽게 이해하기
-
-> Inter-Process는 **다른 건물에 있는 사람에게 물건을 보내는 것**이고,
-> Intra-Process는 **같은 방에 있는 사람에게 물건을 건네주는 것**과 비슷하다.
+카메라 영상이나 포인트 클라우드 같이 메시지가 크고 자주 주고 받는 경로에 적용하면 효율적이고  
+실무에서는 무거운 경로만 골라서 묶는다.  
+왜냐하면 모든 노드를 한 프로세스에 모으게 되면 아래와 같은 3가지 이점을 못 누리게 된다.  
+1. `안정성`: 한 노드가 죽어도 다른 노드는 살아있어야 한다.
+2. `격리`: 노드마다 다른 권한 및 자원 제한을 둘 수 있다.
+3. `분산`: 서로 다른 컴퓨터에 노드를 나눠 배치할 수 있다.
 
 ---
